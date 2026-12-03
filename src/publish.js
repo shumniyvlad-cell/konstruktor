@@ -17,7 +17,7 @@ export const pageFile = (page, i) => {
 export function pageToHtml(P, page) {
   const ids = subtreeIds(P, page.root);
   const body = nodeToHtml(P, page.root);
-  const css = [RESET_CSS, P.css || '', buildCss(P, ids)].join('\n');
+  const css = [RESET_CSS, P.css || '', buildCss(P, ids)].join('\n').replace(/<\/style/gi, '<\\/style');
   const title = page.title || page.name || 'Страница';
   const desc = page.desc || '';
   const bodyCls = pageBodyClass(P, page);

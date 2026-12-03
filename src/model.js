@@ -23,10 +23,13 @@ const RAW_TAGS = new Set(['svg', 'video', 'audio', 'select', 'textarea', 'canvas
 export function safeAttr(k, v) {
   k = String(k).toLowerCase();
   if (!/^[a-z_:][\w:.-]*$/.test(k) || k.startsWith('on') || k === 'srcdoc') return false;
-  if (/^(href|src|action|formaction|xlink:href|poster)$/.test(k) && /^\s*(javascript|vbscript):/i.test(String(v))) return false;
+  if (/^(href|src|action|formaction|xlink:href|poster|data|background)$/.test(k)) {
+    const u = String(v).replace(/[\u0000-\u0020\u007f-\u009f]/g, '').toLowerCase();
+    if (/^(javascript|vbscript):/.test(u) || (u.startsWith('data:') && !/^data:image\/(png|jpe?g|gif|webp|avif)[;,]/.test(u))) return false;
+  }
   return true;
 }
-const UNSAFE_TAGS = 'script,object,embed,base,meta,link[rel=import]';
+const UNSAFE_TAGS = 'script,object,embed,base,meta,link,style,template,noscript,xmp,plaintext,noembed,noframes,animate,set,animateTransform,animateMotion,foreignObject';
 export function cleanFragment(root) {
   root.querySelectorAll(UNSAFE_TAGS).forEach((x) => x.remove());
   root.querySelectorAll('*').forEach((el) => [...el.attributes].forEach((a) => !safeAttr(a.name, a.value) && el.removeAttribute(a.name)));
@@ -158,12 +161,30 @@ export function makePage(P, name, html, extra = {}) {
   return page;
 }
 
+const BAD_TAG = /^(script|object|embed|base|meta|link|style|title|xmp|plaintext|noscript|noembed|noframes|template)$/;
+const okVal = (v) => typeof v === 'string' && !/[<>{};]|\/\*|expression\(/i.test(v.replace(/url\("[^"<>{}()\\]*"\)/g, 'url()'));
+function cleanStyles(st) {
+  const out = {};
+  for (const bp of BPS) {
+    for (const stt of STATES) {
+      const d = st?.[bp.id]?.[stt.id];
+      if (!d || typeof d !== 'object') continue;
+      for (const [k, v] of Object.entries(d)) {
+        if (!/^-?[a-z][a-z-]*$/.test(k) || !okVal(v)) continue;
+        ((out[bp.id] ||= {})[stt.id] ||= {})[k] = v;
+      }
+    }
+  }
+  return out;
+}
+
 // Проверка проекта из файла: id и теги только безопасного вида, html узлов чистится.
 export function sanitizeProject(P) {
   const okId = (x) => typeof x === 'string' && /^[a-z0-9]{1,16}$/i.test(x);
   if (!P || !Array.isArray(P.pages) || typeof P.nodes !== 'object') throw new Error('не тот файл');
   for (const [id, n] of Object.entries(P.nodes)) {
-    if (!okId(id) || n.id !== id || !/^[a-z][a-z0-9-]*$/.test(n.tag || '') || /^(script|object|embed|base|meta|link|style)$/.test(n.tag)) throw new Error('битый узел ' + String(id).slice(0, 20));
+    if (!okId(id) || n.id !== id || !/^[a-z][a-z0-9-]*$/.test(n.tag || '') || BAD_TAG.test(n.tag)) throw new Error('битый узел ' + String(id).slice(0, 20));
+    n.styles = cleanStyles(n.styles);
     n.attrs = Object.fromEntries(Object.entries(n.attrs || {}).filter(([k, v]) => safeAttr(k, v)));
     n.classes = (n.classes || []).filter((c) => /^[\w-]+$/.test(c));
     if (n.children) n.children = n.children.filter(okId);
@@ -289,7 +310,8 @@ export function buildCss(P, ids) {
       for (const st of STATES) {
         const decl = byState[st.id];
         if (!decl || !Object.keys(decl).length) continue;
-        per[bp.id].push(`${cls}${st.sel}{${Object.entries(decl).map(([k, v]) => `${k}:${v}`).join(';')}}`);
+        const body = Object.entries(decl).filter(([k, v]) => /^-?[a-z][a-z-]*$/.test(k) && okVal(String(v))).map(([k, v]) => `${k}:${v}`).join(';');
+        if (body) per[bp.id].push(`${cls}${st.sel}{${body}}`);
       }
     }
   }
@@ -314,7 +336,8 @@ export function nodeToHtml(P, id, depth = 0) {
   for (const [k, v] of Object.entries(n.attrs || {})) attrs += v === '' ? ` ${k}` : ` ${k}="${escAttr(v)}"`;
   if (SELF_CLOSING.has(n.tag)) return `<${n.tag}${attrs}>`;
   let inner = '';
-  if (n.type === 'text' || n.type === 'raw') inner = n.html || '';
+  if (n.tag === 'textarea') inner = escAttr(new DOMParser().parseFromString(n.html || '', 'text/html').body.textContent);
+  else if (n.type === 'text' || n.type === 'raw') inner = n.html || '';
   else if (n.children) inner = n.children.map((c) => nodeToHtml(P, c, depth + 1)).join('');
   return `<${n.tag}${attrs}>${inner}</${n.tag}>`;
 }
