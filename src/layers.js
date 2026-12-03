@@ -62,7 +62,7 @@ export class Layers {
       if (!n) return;
       const kids = n.children || [];
       const isOpen = this.open.has(id) || n.type === 'root';
-      rows.push(`<div class="ly-row${this.app.sel === id ? ' on' : ''}" data-id="${id}" style="--d:${depth}">
+      rows.push(`<div class="ly-row${this.app.sel === id ? ' on' : ''}" data-id="${escapeHtml(id)}" style="--d:${depth}">
         <span class="ly-caret${kids.length ? '' : ' none'}${isOpen ? ' open' : ''}"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
         <span class="ly-ico">${ico(n.type)}</span><span class="ly-name">${escapeHtml(n.type === 'root' ? 'Содержание страницы' : nodeLabel(n))}</span></div>`);
       if (isOpen) kids.forEach((c) => walk(c, depth + 1));
@@ -145,5 +145,5 @@ export class Layers {
 }
 
 export function escapeHtml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }

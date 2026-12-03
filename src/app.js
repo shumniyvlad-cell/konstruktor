@@ -2,7 +2,7 @@
 import { BLOCKS, BASE_CSS, TEMPLATES } from './blocks.js';
 import {
   BPS, bpForWidth, emptyProject, makePage, parseHtml, insertNodes, moveNode, removeNode, parentOf, pathTo,
-  isContainer, nodeLabel, snapshotSubtree, pasteSubtree, uid, subtreeIds,
+  isContainer, nodeLabel, snapshotSubtree, pasteSubtree, uid, subtreeIds, safeAttr, cleanHtml, sanitizeProject,
 } from './model.js';
 import { Store, idbGet } from './store.js';
 import { Canvas } from './canvas.js';
@@ -162,6 +162,7 @@ const app = {
   },
   setAttr(id, k, v, rerender = false) {
     const n = this.store.P.nodes[id];
+    if (v != null && !safeAttr(k, v)) return;
     if (v == null || (v === '' && k === 'target')) delete n.attrs[k];
     else n.attrs[k] = v;
     this.commit({ nodes: [id] }, rerender ? null : `attr:${id}:${k}`);
@@ -184,7 +185,7 @@ const app = {
     this.layers.render();
   },
   setRaw(id, html) {
-    this.store.P.nodes[id].html = html;
+    this.store.P.nodes[id].html = cleanHtml(html);
     this.commit({ nodes: [id] });
   },
   addClass(id, c) {
@@ -313,7 +314,7 @@ function renderCrumbs() {
     return;
   }
   const path = pathTo(P, app.sel);
-  box.innerHTML = path.map((n, i) => `${i ? '<span class="sep">›</span>' : ''}<button data-id="${n.id}" class="${n.id === app.sel ? 'on' : ''}">${esc(n.type === 'root' ? app.page().name : nodeLabel(n))}</button>`).join('');
+  box.innerHTML = path.map((n, i) => `${i ? '<span class="sep">›</span>' : ''}<button data-id="${esc(n.id)}" class="${n.id === app.sel ? 'on' : ''}">${esc(n.type === 'root' ? app.page().name : nodeLabel(n))}</button>`).join('');
 }
 
 function renderSize() {
@@ -331,9 +332,9 @@ function renderPageMenu() {
   const P = app.store.P;
   $('#page-name').textContent = app.page().name;
   $('#page-menu').innerHTML = P.pages.map((p, i) => `<div class="pm-row${p.id === app.page().id ? ' on' : ''}">
-      <button class="pm-name" data-page="${p.id}">${esc(p.name)}<span class="muted small">/${esc(collectName(p, i))}</span></button>
-      <button class="icon-btn sm" data-page-act="dup" data-id="${p.id}" title="Дублировать">⧉</button>
-      ${P.pages.length > 1 ? `<button class="icon-btn sm" data-page-act="del" data-id="${p.id}" title="Удалить">×</button>` : ''}
+      <button class="pm-name" data-page="${esc(p.id)}">${esc(p.name)}<span class="muted small">/${esc(collectName(p, i))}</span></button>
+      <button class="icon-btn sm" data-page-act="dup" data-id="${esc(p.id)}" title="Дублировать">⧉</button>
+      ${P.pages.length > 1 ? `<button class="icon-btn sm" data-page-act="del" data-id="${esc(p.id)}" title="Удалить">×</button>` : ''}
     </div>`).join('') + `<hr><button data-page-act="new" data-tpl="blank">+ Пустая страница</button><button data-page-act="new" data-tpl="landing">+ Страница из шаблона лендинга</button>`;
 }
 const collectName = (p, i) => (i === 0 && !p.slug ? '' : p.slug || slugify(p.name));
@@ -568,8 +569,7 @@ function bindUi() {
     const f = e.target.files[0];
     if (!f) return;
     try {
-      const P = JSON.parse(await f.text());
-      if (!P.pages || !P.nodes) throw new Error('не тот файл');
+      const P = sanitizeProject(JSON.parse(await f.text()));
       app.store.P = P;
       app.store.commit({ full: true });
       selectPage(P.pages[0].id);
@@ -585,8 +585,10 @@ function bindUi() {
     localStorage.setItem('k-ui', document.body.classList.contains('light') ? 'light' : 'dark');
   };
   $('#preview-btn').onclick = () => {
+    // Просмотр в песочнице: у страницы нет доступа к редактору и сохранённому токену.
     const html = pageToHtml(app.store.P, app.page());
-    window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
+    const shell = `<!doctype html><meta charset="utf-8"><title>Просмотр</title><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}</style><iframe sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox" srcdoc="${esc(html)}"></iframe>`;
+    window.open(URL.createObjectURL(new Blob([shell], { type: 'text/html' })), '_blank');
   };
   $('#download-btn').onclick = () => downloadSite(app.store.P);
   $('#code-btn').onclick = showCode;

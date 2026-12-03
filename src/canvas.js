@@ -1,7 +1,7 @@
 // Холст: iframe со страницей, ширина и масштаб, выделение, наведение, правка текста на месте,
 // поиск места для вставки при перетаскивании.
 import { FONTS_URL, RESET_CSS } from './blocks.js';
-import { BPS, buildCss, subtreeIds, nodeClass, isContainer, nodeLabel, isInside, parentOf } from './model.js';
+import { BPS, safeAttr, cleanHtml, buildCss, subtreeIds, nodeClass, isContainer, nodeLabel, isInside, parentOf } from './model.js';
 
 const EDITOR_CSS = `
 html{scrollbar-width:thin}
@@ -40,6 +40,8 @@ export class Canvas {
     this.box.className = 'frame-box';
     this.frame = document.createElement('iframe');
     this.frame.className = 'frame';
+    // Скрипты страницы на холсте не исполняются: только наш код снаружи работает с документом.
+    this.frame.setAttribute('sandbox', 'allow-same-origin');
     this.box.appendChild(this.frame);
     wrap.appendChild(this.box);
 
@@ -107,10 +109,10 @@ export class Canvas {
     let el;
     if (n.type === 'raw') {
       el = d.createElement(n.tag);
-      el.innerHTML = n.html || '';
+      el.innerHTML = cleanHtml(n.html);
     } else el = d.createElement(n.tag);
     this.applyAttrs(el, n);
-    if (n.type === 'text') el.innerHTML = n.html || '';
+    if (n.type === 'text') el.innerHTML = cleanHtml(n.html);
     else if (n.children) {
       n.children.forEach((c) => this.P.nodes[c] && el.appendChild(this.build(c)));
       if (isContainer(n) && !n.children.length) el.setAttribute('data-k-empty', '');
@@ -121,6 +123,7 @@ export class Canvas {
 
   applyAttrs(el, n) {
     for (const [k, v] of Object.entries(n.attrs || {})) {
+      if (!safeAttr(k, v)) continue;
       try {
         el.setAttribute(k, v);
       } catch {}
@@ -377,7 +380,7 @@ export class Canvas {
     if (el) {
       el.removeAttribute('contenteditable');
       const n = this.P.nodes[id];
-      const html = el.innerHTML.replace(/\s*data-kid="[^"]*"/g, '').trim();
+      const html = cleanHtml(el.innerHTML.replace(/\s*data-kid="[^"]*"/g, '')).trim();
       if (n && n.html !== html) {
         n.html = html;
         this.app.store.commit({ nodes: [id], textOnly: true });

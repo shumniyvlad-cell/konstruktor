@@ -19,6 +19,24 @@ const INLINE = new Set(['b', 'i', 'strong', 'em', 'a', 'span', 'br', 'u', 's', '
 const TEXT_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'a', 'button', 'li', 'summary', 'blockquote', 'label', 'b', 'strong', 'em', 'small', 'td', 'th', 'figcaption', 'dt', 'dd', 'cite', 'q', 'code', 'pre']);
 const VOID_TAGS = new Set(['input', 'hr', 'br', 'iframe']);
 const RAW_TAGS = new Set(['svg', 'video', 'audio', 'select', 'textarea', 'canvas', 'picture', 'table']);
+// Без скриптов: обработчики on*, javascript:-ссылки и srcdoc не пропускаем ни из импорта, ни из правок.
+export function safeAttr(k, v) {
+  k = String(k).toLowerCase();
+  if (!/^[a-z_:][\w:.-]*$/.test(k) || k.startsWith('on') || k === 'srcdoc') return false;
+  if (/^(href|src|action|formaction|xlink:href|poster)$/.test(k) && /^\s*(javascript|vbscript):/i.test(String(v))) return false;
+  return true;
+}
+const UNSAFE_TAGS = 'script,object,embed,base,meta,link[rel=import]';
+export function cleanFragment(root) {
+  root.querySelectorAll(UNSAFE_TAGS).forEach((x) => x.remove());
+  root.querySelectorAll('*').forEach((el) => [...el.attributes].forEach((a) => !safeAttr(a.name, a.value) && el.removeAttribute(a.name)));
+}
+export const cleanHtml = (html) => {
+  const t = document.createElement('template');
+  t.innerHTML = html || '';
+  cleanFragment(t.content);
+  return t.innerHTML;
+};
 export const SELF_CLOSING = new Set(['img', 'input', 'hr', 'br', 'meta', 'link', 'source']);
 
 export const TYPE_NAMES = { box: 'Группа', text: 'Текст', image: 'Картинка', void: 'Элемент', raw: 'Свой код', root: 'Страница' };
@@ -73,7 +91,7 @@ function parseEl(el, nodes) {
       const st = parseStyleAttr(el);
       if (Object.keys(st).length) n.styles = { base: { normal: st } };
     } else if (a.name === 'data-k-name') n.name = a.value;
-    else if (a.name === 'data-k-type' || a.name === 'data-kid') continue;
+    else if (a.name === 'data-k-type' || a.name === 'data-kid' || !safeAttr(a.name, a.value)) continue;
     else n.attrs[a.name] = a.value;
   }
   const forced = el.getAttribute('data-k-type');
@@ -118,7 +136,7 @@ function parseEl(el, nodes) {
 // Возвращает id верхних узлов, сами узлы дописывает в nodes.
 export function parseHtml(html, nodes) {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
-  doc.querySelectorAll('script').forEach((s) => s.remove());
+  cleanFragment(doc.body);
   const ids = [];
   for (const c of doc.body.childNodes) {
     if (c.nodeType === 1) ids.push(parseEl(c, nodes));
@@ -138,6 +156,24 @@ export function makePage(P, name, html, extra = {}) {
   const page = { id: uid(), name, slug: '', title: '', desc: '', root, ...extra };
   P.pages.push(page);
   return page;
+}
+
+// Проверка проекта из файла: id и теги только безопасного вида, html узлов чистится.
+export function sanitizeProject(P) {
+  const okId = (x) => typeof x === 'string' && /^[a-z0-9]{1,16}$/i.test(x);
+  if (!P || !Array.isArray(P.pages) || typeof P.nodes !== 'object') throw new Error('не тот файл');
+  for (const [id, n] of Object.entries(P.nodes)) {
+    if (!okId(id) || n.id !== id || !/^[a-z][a-z0-9-]*$/.test(n.tag || '') || /^(script|object|embed|base|meta|link|style)$/.test(n.tag)) throw new Error('битый узел ' + String(id).slice(0, 20));
+    n.attrs = Object.fromEntries(Object.entries(n.attrs || {}).filter(([k, v]) => safeAttr(k, v)));
+    n.classes = (n.classes || []).filter((c) => /^[\w-]+$/.test(c));
+    if (n.children) n.children = n.children.filter(okId);
+    if (n.html != null) n.html = cleanHtml(n.html);
+  }
+  P.pages.forEach((p) => {
+    if (!okId(p.id) || !P.nodes[p.root]) throw new Error('битая страница');
+  });
+  P.css = String(P.css || '').replace(/<\/style/gi, '');
+  return P;
 }
 
 // ——— Операции с деревом ———
