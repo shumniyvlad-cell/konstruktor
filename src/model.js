@@ -19,26 +19,41 @@ const INLINE = new Set(['b', 'i', 'strong', 'em', 'a', 'span', 'br', 'u', 's', '
 const TEXT_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'a', 'button', 'li', 'summary', 'blockquote', 'label', 'b', 'strong', 'em', 'small', 'td', 'th', 'figcaption', 'dt', 'dd', 'cite', 'q', 'code', 'pre']);
 const VOID_TAGS = new Set(['input', 'hr', 'br', 'iframe']);
 const RAW_TAGS = new Set(['svg', 'video', 'audio', 'select', 'textarea', 'canvas', 'picture', 'table']);
-// Без скриптов: обработчики on*, javascript:-ссылки и srcdoc не пропускаем ни из импорта, ни из правок.
+// Без скриптов: один общий список запрещённых тегов для узлов и для HTML внутри узлов,
+// обработчики on*, опасные схемы ссылок и атрибуты SVG-анимаций не пропускаем.
+const BAD_TAGS = ['script', 'object', 'embed', 'base', 'meta', 'link', 'style', 'title', 'template', 'noscript', 'xmp', 'plaintext',
+  'noembed', 'noframes', 'animate', 'set', 'animatetransform', 'animatemotion', 'foreignobject', 'math', 'frame', 'frameset', 'applet', 'portal'];
+export const BAD_TAG = new RegExp(`^(${BAD_TAGS.join('|')})$`, 'i');
 export function safeAttr(k, v) {
   k = String(k).toLowerCase();
   if (!/^[a-z_:][\w:.-]*$/.test(k) || k.startsWith('on') || k === 'srcdoc') return false;
+  if (/^(attributename|values|from|to|by)$/.test(k)) return false;
   if (/^(href|src|action|formaction|xlink:href|poster|data|background)$/.test(k)) {
     const u = String(v).replace(/[\u0000-\u0020\u007f-\u009f]/g, '').toLowerCase();
     if (/^(javascript|vbscript):/.test(u) || (u.startsWith('data:') && !/^data:image\/(png|jpe?g|gif|webp|avif)[;,]/.test(u))) return false;
   }
   return true;
 }
-const UNSAFE_TAGS = 'script,object,embed,base,meta,link,style,template,noscript,xmp,plaintext,noembed,noframes,animate,set,animateTransform,animateMotion,foreignObject';
 export function cleanFragment(root) {
-  root.querySelectorAll(UNSAFE_TAGS).forEach((x) => x.remove());
-  root.querySelectorAll('*').forEach((el) => [...el.attributes].forEach((a) => !safeAttr(a.name, a.value) && el.removeAttribute(a.name)));
+  root.querySelectorAll('*').forEach((el) => {
+    if (BAD_TAG.test(el.localName)) return el.remove();
+    if (el.localName === 'iframe') el.textContent = ''; // содержимое iframe сериализуется без экранирования
+    [...el.attributes].forEach((a) => !safeAttr(a.name, a.value) && el.removeAttribute(a.name));
+  });
 }
-export const cleanHtml = (html) => {
-  const t = document.createElement('template');
-  t.innerHTML = html || '';
-  cleanFragment(t.content);
-  return t.innerHTML;
+// Чистим в том же контексте, где HTML будет жить (внутри своего тега), и в инертном документе:
+// картинки там не грузятся и обработчики не срабатывают.
+const inert = document.implementation.createHTMLDocument('');
+export const cleanHtml = (html, tag = 'div') => {
+  let el;
+  try {
+    el = tag === 'svg' ? inert.createElementNS('http://www.w3.org/2000/svg', 'svg') : inert.createElement(tag);
+  } catch {
+    el = inert.createElement('div');
+  }
+  el.innerHTML = html || '';
+  cleanFragment(el);
+  return el.innerHTML;
 };
 export const SELF_CLOSING = new Set(['img', 'input', 'hr', 'br', 'meta', 'link', 'source']);
 
@@ -161,7 +176,6 @@ export function makePage(P, name, html, extra = {}) {
   return page;
 }
 
-const BAD_TAG = /^(script|object|embed|base|meta|link|style|title|xmp|plaintext|noscript|noembed|noframes|template)$/;
 const okVal = (v) => typeof v === 'string' && !/[<>{};]|\/\*|expression\(/i.test(v.replace(/url\("[^"<>{}()\\]*"\)/g, 'url()'));
 function cleanStyles(st) {
   const out = {};
@@ -188,7 +202,7 @@ export function sanitizeProject(P) {
     n.attrs = Object.fromEntries(Object.entries(n.attrs || {}).filter(([k, v]) => safeAttr(k, v)));
     n.classes = (n.classes || []).filter((c) => /^[\w-]+$/.test(c));
     if (n.children) n.children = n.children.filter(okId);
-    if (n.html != null) n.html = cleanHtml(n.html);
+    if (n.html != null) n.html = cleanHtml(n.html, n.tag);
   }
   P.pages.forEach((p) => {
     if (!okId(p.id) || !P.nodes[p.root]) throw new Error('битая страница');

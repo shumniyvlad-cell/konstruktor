@@ -109,10 +109,10 @@ export class Canvas {
     let el;
     if (n.type === 'raw') {
       el = d.createElement(n.tag);
-      el.innerHTML = cleanHtml(n.html);
+      el.innerHTML = cleanHtml(n.html, n.tag);
     } else el = d.createElement(n.tag);
     this.applyAttrs(el, n);
-    if (n.type === 'text') el.innerHTML = cleanHtml(n.html);
+    if (n.type === 'text') el.innerHTML = cleanHtml(n.html, n.tag);
     else if (n.children) {
       n.children.forEach((c) => this.P.nodes[c] && el.appendChild(this.build(c)));
       if (isContainer(n) && !n.children.length) el.setAttribute('data-k-empty', '');
@@ -380,7 +380,7 @@ export class Canvas {
     if (el) {
       el.removeAttribute('contenteditable');
       const n = this.P.nodes[id];
-      const html = cleanHtml(el.innerHTML.replace(/\s*data-kid="[^"]*"/g, '')).trim();
+      const html = cleanHtml(el.innerHTML.replace(/\s*data-kid="[^"]*"/g, ''), el.localName).trim();
       if (n && n.html !== html) {
         n.html = html;
         this.app.store.commit({ nodes: [id], textOnly: true });

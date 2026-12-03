@@ -185,7 +185,7 @@ const app = {
     this.layers.render();
   },
   setRaw(id, html) {
-    this.store.P.nodes[id].html = cleanHtml(html);
+    this.store.P.nodes[id].html = cleanHtml(html, this.store.P.nodes[id].tag);
     this.commit({ nodes: [id] });
   },
   addClass(id, c) {
