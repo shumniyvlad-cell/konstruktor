@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Главная</title>
+<meta property="og:title" content="Главная">
+<meta name="generator" content="Конструктор">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;700;800&family=Unbounded:wght@500;700&family=Montserrat:wght@400;600;800&family=PT+Serif:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0f1115;background:#fff;-webkit-font-smoothing:antialiased}img{max-width:100%;display:block}
+
+.k-section{padding:96px 24px;}
+.k-container{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:24px;}
+.k-eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#3355ff;}
+.k-h1{font-family:Manrope,sans-serif;font-size:64px;line-height:1.04;font-weight:800;letter-spacing:-.03em;margin:0;}
+.k-h2{font-family:Manrope,sans-serif;font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0;}
+.k-h3{font-family:Manrope,sans-serif;font-size:22px;line-height:1.25;font-weight:700;margin:0;}
+.k-lead{font-size:20px;line-height:1.55;color:#4a4f5a;max-width:640px;margin:0;}
+.k-text{font-size:17px;line-height:1.6;color:#3b404a;margin:0;}
+.k-muted{font-size:14px;color:#7a808c;margin:0;}
+.k-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.k-group{display:flex;flex-direction:column;gap:16px;padding:24px;min-height:80px;}
+.k-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.k-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.k-col{display:flex;flex-direction:column;gap:12px;min-height:60px;}
+.k-card{background:#f4f5f7;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px;}
+.k-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:16px 28px;border-radius:14px;background:#3355ff;color:#fff;font-weight:600;font-size:16px;line-height:1;text-decoration:none;border:0;cursor:pointer;}
+.k-btn:hover{background:#2443e0;}
+.k-btn--ghost{background:transparent;color:#0f1115;box-shadow:inset 0 0 0 1.5px #d6d9e0;}
+.k-btn--ghost:hover{background:#f4f5f7;}
+.k-img{width:100%;border-radius:20px;object-fit:cover;}
+.k-video{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#000;}
+.k-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+.k-divider{border:0;height:1px;background:#e3e5ea;margin:8px 0;}
+.k-spacer{height:64px;}
+.k-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.55;}
+.k-quote{margin:0;padding:8px 0 8px 24px;border-left:3px solid #3355ff;font-family:Manrope,sans-serif;font-size:24px;line-height:1.4;font-weight:700;}
+.k-header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid #eceef2;}
+.k-header-in{max-width:1120px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;}
+.k-logo{font-family:Manrope,sans-serif;font-weight:800;font-size:20px;color:#0f1115;text-decoration:none;}
+.k-nav{display:flex;gap:28px;}
+.k-nav a{color:#4a4f5a;text-decoration:none;font-size:15px;font-weight:500;}
+.k-nav a:hover{color:#0f1115;}
+.k-hero{padding:120px 24px 96px;}
+.k-hero .k-container{gap:28px;}
+.k-num{font-family:Manrope,sans-serif;font-size:48px;font-weight:800;letter-spacing:-.03em;color:#3355ff;margin:0;}
+.k-step{font-family:'JetBrains Mono',monospace;font-size:13px;color:#3355ff;font-weight:600;}
+.k-price{background:#f4f5f7;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:16px;}
+.k-price--hot{background:#0f1115;color:#fff;}
+.k-price--hot .k-text,.k-price--hot .k-muted{color:#b9bec8;}
+.k-price-sum{font-family:Manrope,sans-serif;font-size:40px;font-weight:800;margin:0;}
+.k-review{background:#f4f5f7;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px;}
+.k-person{display:flex;align-items:center;gap:12px;}
+.k-ava{width:44px;height:44px;border-radius:50%;object-fit:cover;}
+.k-faq{display:flex;flex-direction:column;gap:12px;}
+.k-faq details{background:#f4f5f7;border-radius:16px;padding:20px 24px;}
+.k-faq summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;}
+.k-faq details p{margin:12px 0 0;color:#4a4f5a;line-height:1.6;}
+.k-cta{background:#0f1115;color:#fff;border-radius:32px;padding:72px 48px;display:flex;flex-direction:column;align-items:flex-start;gap:20px;}
+.k-cta .k-lead{color:#b9bec8;}
+.k-form{display:flex;flex-direction:column;gap:12px;max-width:480px;width:100%;}
+.k-input{width:100%;padding:16px 18px;border-radius:14px;border:1.5px solid #d6d9e0;font:inherit;font-size:16px;background:#fff;}
+.k-map{width:100%;height:420px;border:0;border-radius:20px;}
+.k-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.k-gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;}
+.k-footer{padding:48px 24px;border-top:1px solid #eceef2;}
+.k-footer-in{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:center;}
+.k-embed{padding:24px;border:1.5px dashed #d6d9e0;border-radius:16px;}
+@media (max-width:1024px){.k-h1{font-size:52px;}.k-h2{font-size:38px;}}
+@media (max-width:768px){
+.k-section{padding:64px 20px;}.k-hero{padding:72px 20px 56px;}
+.k-h1{font-size:40px;}.k-h2{font-size:30px;}.k-lead{font-size:18px;}
+.k-grid-2,.k-grid-3{grid-template-columns:1fr;}
+.k-nav{display:none;}.k-cta{padding:44px 24px;border-radius:24px;}
+.k-gallery{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+.n-bp3eo2{max-width:800px}
+
+
+
+</style>
+</head>
+<body>
+<header class="k-header"><div class="k-header-in"><a class="k-logo" href="#">Бренд</a><nav class="k-nav"><a href="#how">Как это работает</a><a href="#price">Цены</a><a href="#faq">Вопросы</a></nav><a class="k-btn" href="#form">Оставить заявку</a></div></header>
+<section class="k-hero"><div class="k-container"><div class="k-eyebrow">Новый продукт · 2026</div><h1 class="k-h1">Большой заголовок,<br>который цепляет с первой строки</h1><p class="k-lead">Одна-две фразы о том, что получит человек. Без воды: результат, срок, для кого.</p><div class="k-row"><a class="k-btn" href="#form">Главное действие</a><a class="k-btn k-btn--ghost" href="#how">Подробнее</a></div><p class="k-muted">Мелкая подпись под кнопками: что будет после клика.</p></div></section>
+<section class="k-section"><div class="k-container"><div class="k-eyebrow">Что внутри</div><h2 class="k-h2">Три причины выбрать нас</h2><div class="k-grid-3"><div class="k-card"><h3 class="k-h3">Первое преимущество</h3><p class="k-text">Коротко и по делу: что человек получает.</p></div><div class="k-card"><h3 class="k-h3">Второе преимущество</h3><p class="k-text">Конкретика вместо общих слов. Цифры, сроки.</p></div><div class="k-card"><h3 class="k-h3">Третье преимущество</h3><p class="k-text">То, чего нет у других на рынке.</p></div></div></div></section>
+<section class="k-section" id="how"><div class="k-container"><div class="k-eyebrow">Как это работает</div><h2 class="k-h2">Четыре шага до результата</h2><div class="k-grid-2"><div class="k-card"><div class="k-step">01</div><h3 class="k-h3">Заявка</h3><p class="k-text">Оставляете контакт, мы пишем в течение часа.</p></div><div class="k-card"><div class="k-step">02</div><h3 class="k-h3">Разбор</h3><p class="k-text">Созвон на 30 минут, разбираем задачу.</p></div><div class="k-card"><div class="k-step">03</div><h3 class="k-h3">Работа</h3><p class="k-text">Делаем, показываем промежуточный итог.</p></div><div class="k-card"><div class="k-step">04</div><h3 class="k-h3">Результат</h3><p class="k-text">Сдаём готовое и остаёмся на связи.</p></div></div></div></section>
+<section class="k-section"><div class="k-container"><div class="k-grid-3"><div class="k-col"><p class="k-num">120+</p><p class="k-text">клиентов за год</p></div><div class="k-col"><p class="k-num">14 дней</p><p class="k-text">от заявки до запуска</p></div><div class="k-col"><p class="k-num">4,9</p><p class="k-text">средняя оценка</p></div></div></div></section>
+<section class="k-section" id="price"><div class="k-container"><div class="k-eyebrow">Цены</div><h2 class="k-h2">Выберите формат</h2><div class="k-grid-3"><div class="k-price"><h3 class="k-h3">Старт</h3><p class="k-price-sum">9 900 ₽</p><p class="k-text">Для тех, кто хочет попробовать.</p><ul class="k-list"><li>Пункт тарифа</li><li>Пункт тарифа</li></ul><a class="k-btn k-btn--ghost" href="#form">Выбрать</a></div><div class="k-price k-price--hot"><h3 class="k-h3">Основной</h3><p class="k-price-sum">24 900 ₽</p><p class="k-text">Самый популярный вариант.</p><ul class="k-list"><li>Всё из «Старта»</li><li>Пункт тарифа</li><li>Пункт тарифа</li></ul><a class="k-btn" href="#form">Выбрать</a></div><div class="k-price"><h3 class="k-h3">Под ключ</h3><p class="k-price-sum">59 900 ₽</p><p class="k-text">Делаем всё за вас.</p><ul class="k-list"><li>Всё из «Основного»</li><li>Личное ведение</li></ul><a class="k-btn k-btn--ghost" href="#form">Выбрать</a></div></div></div></section>
+<section class="k-section"><div class="k-container"><div class="k-eyebrow">Отзывы</div><h2 class="k-h2">Что говорят клиенты</h2><div class="k-grid-3"><div class="k-review"><p class="k-text">«Текст отзыва: что было до, что стало после. Живыми словами клиента.»</p><div class="k-person"><img class="k-ava" src="https://picsum.photos/seed/a1/96/96" alt><div><b>Имя Фамилия</b><p class="k-muted">кто это</p></div></div></div><div class="k-review"><p class="k-text">«Второй отзыв. Конкретный результат в цифрах работает лучше всего.»</p><div class="k-person"><img class="k-ava" src="https://picsum.photos/seed/a2/96/96" alt><div><b>Имя Фамилия</b><p class="k-muted">кто это</p></div></div></div><div class="k-review"><p class="k-text">«Третий отзыв. Можно вставить скрин переписки картинкой.»</p><div class="k-person"><img class="k-ava" src="https://picsum.photos/seed/a3/96/96" alt><div><b>Имя Фамилия</b><p class="k-muted">кто это</p></div></div></div></div></div></section>
+<section class="k-section" id="faq"><div class="k-container n-bp3eo2"><div class="k-eyebrow">Вопросы</div><h2 class="k-h2">Частые вопросы</h2><div class="k-faq"><details><summary>Сколько это стоит?</summary><p>Ответ на вопрос. Коротко и честно.</p></details><details><summary>Сколько времени занимает?</summary><p>Ответ на вопрос.</p></details><details><summary>Что если не подойдёт?</summary><p>Ответ на вопрос.</p></details></div></div></section>
+<section class="k-section" id="form"><div class="k-container"><div class="k-cta"><h2 class="k-h2">Готовы начать?</h2><p class="k-lead">Оставьте контакт, ответим в течение часа.</p><div class="k-row"><a class="k-btn" href="https://t.me/">Написать в Telegram</a></div></div></div></section>
+<footer class="k-footer"><div class="k-footer-in"><a class="k-logo" href="#">Бренд</a><p class="k-muted">© 2026 · Все права защищены</p><a class="k-muted" href="#">Политика конфиденциальности</a></div></footer>
+</body>
+</html>
