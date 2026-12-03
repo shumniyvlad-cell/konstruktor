@@ -44,7 +44,14 @@ export function cleanFragment(root) {
 // Чистим в том же контексте, где HTML будет жить (внутри своего тега), и в инертном документе:
 // картинки там не грузятся и обработчики не срабатывают.
 const inert = document.implementation.createHTMLDocument('');
+const RAWTEXT = /^(iframe|textarea|title|xmp|noembed|noframes|noscript|style|script|plaintext)$/i;
 export const cleanHtml = (html, tag = 'div') => {
+  if (RAWTEXT.test(tag) || BAD_TAG.test(tag)) {
+    // Контекст сырого текста: отдаём только экранированный текст, никакой разметки.
+    const t = inert.createElement('div');
+    t.innerHTML = html || '';
+    return String(t.textContent).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
   let el;
   try {
     el = tag === 'svg' ? inert.createElementNS('http://www.w3.org/2000/svg', 'svg') : inert.createElement(tag);
@@ -350,8 +357,7 @@ export function nodeToHtml(P, id, depth = 0) {
   for (const [k, v] of Object.entries(n.attrs || {})) attrs += v === '' ? ` ${k}` : ` ${k}="${escAttr(v)}"`;
   if (SELF_CLOSING.has(n.tag)) return `<${n.tag}${attrs}>`;
   let inner = '';
-  if (n.tag === 'textarea') inner = escAttr(new DOMParser().parseFromString(n.html || '', 'text/html').body.textContent);
-  else if (n.type === 'text' || n.type === 'raw') inner = n.html || '';
+  if (n.type === 'text' || n.type === 'raw') inner = cleanHtml(n.html, n.tag); // повторная чистка на выгрузке
   else if (n.children) inner = n.children.map((c) => nodeToHtml(P, c, depth + 1)).join('');
   return `<${n.tag}${attrs}>${inner}</${n.tag}>`;
 }

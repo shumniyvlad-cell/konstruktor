@@ -175,6 +175,7 @@ const app = {
   setTag(id, tag, attrs) {
     const n = this.store.P.nodes[id];
     n.tag = tag;
+    if (n.html != null) n.html = cleanHtml(n.html, tag);
     if (attrs) Object.assign(n.attrs, attrs);
     if (tag !== 'a') {
       delete n.attrs.href;
