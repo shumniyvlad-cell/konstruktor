@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff7a1a'/%3E%3Cpath d='M9 9h6v6H9zM17 9h6v14h-6zM9 17h6v6H9z' fill='%23111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+<script src="vendor/jszip.min.js"></script>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="brand-mark"></span>Конструктор</div>
+  <div class="menu-wrap">
+    <button class="tb-btn" id="file-btn">Файл <i class="chev"></i></button>
+    <div class="menu" id="file-menu" hidden>
+      <button data-act="import-html">Вставить HTML на страницу</button>
+      <button data-act="theme">Тема сайта (CSS)</button>
+      <button data-act="save-json">Сохранить проект в файл</button>
+      <button data-act="open-json">Открыть проект из файла</button>
+      <hr>
+      <button data-act="new-project" class="danger">Новый проект</button>
+    </div>
+  </div>
+  <span class="save-state" id="save-state">Сохранено</span>
+  <div class="tb-right">
+    <button class="icon-btn" id="theme-btn" title="Светлая / тёмная тема"></button>
+    <button class="tb-btn" id="code-btn">Код</button>
+    <button class="tb-btn" id="preview-btn">Просмотр</button>
+    <button class="tb-btn" id="download-btn">Скачать</button>
+    <button class="tb-btn primary" id="publish-btn">Опубликовать</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="col left">
+    <section class="card elements">
+      <div class="card-head"><h2>Элементы</h2></div>
+      <div class="tabs" id="block-tabs">
+        <button data-cat="components" class="on">Компоненты</button>
+        <button data-cat="widgets">Виджеты</button>
+        <button data-cat="content">Секции</button>
+      </div>
+      <div id="blocks" class="scroll"></div>
+    </section>
+    <section class="card layers">
+      <div class="card-head"><h2>Слои</h2></div>
+      <div id="layers" class="scroll"></div>
+    </section>
+  </aside>
+
+  <main class="card center">
+    <div class="center-head">
+      <div class="page-title">
+        <div class="pt-line"><span class="muted">Страницы сайта /</span> <span id="page-name">Главная</span></div>
+        <div class="menu-wrap">
+          <button class="pt-sub" id="page-btn">Все страницы <i class="chev"></i></button>
+          <div class="menu" id="page-menu" hidden></div>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" id="undo-btn" title="Отменить (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="icon-btn" id="redo-btn" title="Повторить (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button class="icon-btn" id="outline-btn" title="Показать границы блоков"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg></button>
+      </div>
+    </div>
+    <div class="crumbs-row">
+      <div id="crumbs" class="crumbs"></div>
+      <div class="size"><b id="size-w">1440</b><span class="x">×</span><b id="size-h">авто</b><span class="zoom" id="zoom">Авто · 100%</span></div>
+    </div>
+    <div id="canvas-wrap"><div id="gjs"></div></div>
+    <div class="ruler">
+      <div class="ruler-dev" id="dev-name">Десктоп</div>
+      <div class="ruler-track">
+        <input type="range" id="width-range" min="320" max="1920" step="1" value="1440">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <div class="devs">
+        <button class="icon-btn dev-btn" data-w="1440" title="Десктоп 1440"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+        <button class="icon-btn dev-btn" data-w="820" title="Планшет 820"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+        <button class="icon-btn dev-btn" data-w="390" title="Телефон 390"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+        <button class="tb-btn small" id="fit-btn" title="Ширина по окну">Авто</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="col right">
+    <section class="card sel-card">
+      <div class="sel-type" id="sel-type">Ничего не выбрано</div>
+      <input class="sel-name" id="sel-name" placeholder="Выберите элемент на холсте" disabled>
+    </section>
+    <div id="props" hidden>
+      <section class="card">
+        <div class="card-head"><h3>Режим настроек</h3></div>
+        <div class="row-label">Стиль</div>
+        <div id="selectors"></div>
+        <div class="bp-note" id="bp-note"></div>
+        <div class="row-label">Состояние</div>
+        <div class="states" id="states">
+          <button data-state="" class="on" title="Обычное">Обычное</button>
+          <button data-state="hover" title="При наведении">Наведение</button>
+          <button data-state="active" title="При нажатии">Нажатие</button>
+          <button data-state="focus" title="В фокусе">Фокус</button>
+        </div>
+      </section>
+      <section class="card sector-card">
+        <div class="card-head"><span class="sec-ico" style="--c:#3d7bff"></span><h3>Содержание</h3></div>
+        <div id="traits"></div>
+      </section>
+      <div id="styles"></div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" class="dlg-box">
+    <h3 id="dlg-title"></h3>
+    <div id="dlg-body"></div>
+    <div class="dlg-actions" id="dlg-actions"></div>
+  </form>
+</dialog>
+<input type="file" id="json-input" accept="application/json,.json" hidden>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
